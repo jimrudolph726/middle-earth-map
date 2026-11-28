@@ -9,11 +9,20 @@ const iconUrls = {
   beor: new URL('assets/beor.png', import.meta.url).href,
   dwarves: new URL('assets/dwarves.png', import.meta.url).href,
   tent: new URL('assets/tent.png', import.meta.url).href,
+  cirdan: new URL('assets/cirdan.png', import.meta.url).href,
+  turgon: new URL('assets/turgon.png', import.meta.url).href,
+  feanor: new URL('assets/feanor.png', import.meta.url).href,
+  thingol: new URL('assets/thingol.png', import.meta.url).href,
 };
 export const icons = {
 NargothrondIcon: createIcon(iconUrls.finrod),
 LadrosIcon: createIcon(iconUrls.beor),
 DwarvesIcon: createIcon(iconUrls.dwarves),
+BrithombarIcon: createIcon(iconUrls.cirdan),
+GondolinIcon: createIcon(iconUrls.turgon),
+HimringIcon: createIcon(iconUrls.feanor),
+MenegrothIcon: createIcon(iconUrls.thingol),
+VinyamarIcon: createIcon(iconUrls.turgon),
 TentIcon: createIcon(iconUrls.tent, [30, 30])
 };
 
@@ -25,6 +34,48 @@ export const elves = {
     popup: createSettlementPopup("Nargothrond",
     "Nargothrond was the underground fortress of Finrod Felagund and the surrounding realm in West Beleriand. It was one of the great strongholds of the Elves in Middle-earth during the First Age.",
     "https://thainsbook.minastirith.cz/nargothrond.html")
+  },
+  brithombar: {
+    coords: [44.94068731,-93.30111369],
+    icon: icons.BrithombarIcon,
+    popup: createSettlementPopup("Brithombar",
+    "Havens of the Falas. Brithombar and Eglarest were located on the west coast of Beleriand in the region called the Falas. Brithombar was to the north and stood at the mouth of the River Brithon.",
+    "https://thainsbook.minastirith.cz/towns.html#Brithombar-Eglarest")
+  },
+  eglarest: {
+    coords: [44.9404211,-93.3000585],
+    icon: icons.BrithombarIcon,
+    popup: createSettlementPopup("Eglarest",
+    "Havens of the Falas. Brithombar and Eglarest were located on the west coast of Beleriand in the region called the Falas. Eglarest was to the south at the head of the firth at the mouth of the River Nenning.",
+    "https://thainsbook.minastirith.cz/towns.html#Brithombar-Eglarest")
+  }, 
+  gondolin: {
+    coords: [44.94246713,-93.29701451],
+    icon: icons.GondolinIcon,
+    popup: createSettlementPopup("Gondolin",
+    "Gondolin was a hidden realm of the Elves during the First Age. The beautiful and thriving city was ruled by Turgon for four centuries until its location was revealed to Morgoth through the treachery of Turgon's nephew Maeglin.",
+    "https://thainsbook.minastirith.cz/gondolin.html")
+  },
+  himring: {
+    coords: [44.9425603,-93.2934043],
+    icon: icons.HimringIcon,
+    popup: createSettlementPopup("Himring",
+    "Hill in East Beleriand where Maedhros had his stronghold. Himring was part of a small range of hills between Dorthonion and the Blue Mountains.",
+    "https://thainsbook.minastirith.cz/hills.html#Himring")
+  },
+  menegroth: {
+    coords: [44.94156469,-93.29545514],
+    icon: icons.MenegrothIcon,
+    popup: createSettlementPopup("Menegroth",
+    "Menegroth, the Thousand Caves, was the city in the land of Doriath which was home to king Thingol of the Sindarin elves and queen Melian, one of the Maiar, during the First Age.",
+    "https://tolkiengateway.net/wiki/Menegroth")
+  },
+  vinyamar: {
+    coords: [44.94194487,-93.30164333],
+    icon: icons.VinyamarIcon,
+    popup: createSettlementPopup("Vinyamar",
+    "Halls of Turgon in Nevrast. Vinyamar was located on the west coast of Middle-earth overlooking the Sea.",
+    "https://thainsbook.minastirith.cz/dwellings.html#Vinyamar")
   },
 };
 export const men = {

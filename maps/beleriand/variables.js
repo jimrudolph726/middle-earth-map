@@ -6,7 +6,8 @@ import {
   mountains,
   rivers,
   lakes_seas,
-  hills
+  hills,
+  sub_regions
 } from './geographic_data.js';
 
 import {
@@ -64,12 +65,7 @@ export const physicalFrame = {
 
 const beleriandRoutePalette = Object.freeze({
   journey: '#825b68',
-  forests: '#4f675f',
-  mountain_ranges: '#8a8479',
-  mountains: '#625f66',
-  rivers: '#537b91',
-  lakes_seas: '#496f85',
-  hills: '#756877',
+  rivers: 'blue',
 });
 
 const applyRouteColor = (group, color) => Object.fromEntries(
@@ -115,12 +111,13 @@ export const pathdata = {
 
 // Geographic Features
 const geographicGroups = {
-  mountain_ranges: applyRouteColor(mountain_ranges, beleriandRoutePalette.mountain_ranges),
-  mountains: applyRouteColor(mountains, beleriandRoutePalette.mountains),
-  forests: applyRouteColor(forests, beleriandRoutePalette.forests),
+  mountain_ranges,
+  mountains,
+  forests,
   rivers: applyRouteColor(rivers, beleriandRoutePalette.rivers),
-  lakes_seas: applyRouteColor(lakes_seas, beleriandRoutePalette.lakes_seas),
-  hills: applyRouteColor(hills, beleriandRoutePalette.hills),
+  lakes_seas,
+  hills,
+  sub_regions
 };
 
 export const geographicData = [

@@ -616,3 +616,36 @@ export const hills = {
     weight: 2,
   },
 }
+
+export const large_regions = {
+  eriador: {
+    pathName: 'eriador',
+    color: "brown", 
+    name: "Eriador",
+    PopupContent: createGeographicPopup(
+      "Eriador",
+      `Eriador`,
+      `Eriador means "lonely land" or "wilderness." The element er means "one, alone." The element dor means "land."`,
+      `Eriador was a large region in northwestern Middle-earth between the Misty Mountains and the Blue Mountains. The Glanduin and Greyflood rivers formed the southern boundary of Eriador.`,
+      "https://thainsbook.minastirith.cz/eriador.html"
+    ),
+    tolerance: 1,
+    weight: 2
+  },
+};
+export const sub_regions = {
+  mithrim: {
+    pathName: 'mithrim',
+    color: "brown", 
+    name: "Mithrim",
+    PopupContent: createGeographicPopup(
+      "Enedwaith",
+      `Enedwaith`,
+      `Also spelled Enedhwaith. The name Enedwaith means "middle folk" or "middle region" in Sindarin from enedh meaning "middle" and waith from gwaith which means "people" but is also used for regions. `,
+      `Region south of Eriador. Enedwaith was located between the Misty Mountains and the Sea.`,
+      "https://thainsbook.minastirith.cz/lands.html#Enedwaith"
+    ),
+    tolerance: 1,
+    weight: 2
+  },
+};
