@@ -5,6 +5,8 @@
   const atlasNavigation = document.querySelector(".atlas-map-nav");
   const viewSelect = document.getElementById("tree-view");
   const viewTitle = document.getElementById("tree-view-title");
+  const mobileViewTitle = document.getElementById("tree-mobile-title");
+  const lineageIndex = document.getElementById("tree-lineage-index");
   const viewDescription = document.getElementById("tree-view-description");
   const viewStats = document.getElementById("tree-view-stats");
   const searchInput = document.getElementById("tree-search");
@@ -24,8 +26,6 @@
   const treeWelcomeSearchView = document.getElementById("tree-welcome-search-view");
   const treeWelcomeSearch = document.getElementById("tree-welcome-search");
   const treeWelcomeSearchResults = document.getElementById("tree-welcome-search-results");
-  const treeHint = document.getElementById("tree-hint");
-  const lineageHoverPill = document.getElementById("lineage-hover-pill");
   const characterSheet = document.getElementById("character-sheet");
   const backToTreeButton = document.getElementById("back-to-tree");
   const characterSheetContent = document.getElementById("character-sheet-content");
@@ -37,7 +37,8 @@
 
   const cardWidth = 210;
   const cardHeight = 126;
-  const portraitRadius = 32;
+  const portraitRadius = 26;
+  const portraitCenterY = 37;
   const unionNodeSize = 18;
   const coupleGap = 46;
   const lineagePartnerGap = 54;
@@ -46,18 +47,14 @@
   const siblingBarDropFactor = 0.7;
   const rowClusterTolerance = 18;
   const minimumRowGap = 18;
-  const annotationLabelWidth = 128;
-  const annotationLabelGap = 72;
-  const annotationVerticalPadding = 42;
-  const annotationMinHeight = 220;
-  const interactiveAnnotationIds = new Set([
-    "kings-of-arnor",
-    "kings-of-arthedain",
-    "chieftains-of-the-dunedain"
+  const overviewDetailScale = 0.48;
+  const lineageChapterViews = new Map([
+    ["kings-of-arnor", "kings_of_arnor"],
+    ["kings-of-arthedain", "kings_of_arthedain"],
+    ["chieftains-of-the-dunedain", "chieftains_of_dunedain"]
   ]);
-  const lineageZonePaddingX = 36;
-  const lineageZonePaddingY = 28;
   const zoomMinScale = 0.08;
+  const annotatedOverviewMinScale = 0.015;
   const zoomMaxScale = 3;
   const zoomWheelSensitivity = 0.01;
   const treeManifestUrl = "family_tree_manifest.json";
@@ -80,12 +77,12 @@
     currentAutoLayout: null,
     currentUnionInfos: [],
     currentTransform: { x: 0, y: 0, k: 1 },
+    overviewTransform: null,
     collapsedIds: new Set(),
     pendingFocus: null,
     renderRevision: 0,
     scene: null,
-    activePersonId: null,
-    activeLineageZoneId: null
+    activePersonId: null
   };
 
   function escapeHtml(value) {
@@ -1137,79 +1134,31 @@
         }
 
         const side = annotation.side === "right" ? "right" : "left";
-        const paddingY = Number.isFinite(annotation.paddingY) ? annotation.paddingY : annotationVerticalPadding;
-        const width = Number.isFinite(annotation.width) ? annotation.width : annotationLabelWidth;
-        const gap = Number.isFinite(annotation.gap) ? annotation.gap : annotationLabelGap;
+        const paddingY = Number.isFinite(annotation.paddingY) ? annotation.paddingY : 10;
+        const gap = Number.isFinite(annotation.gap) ? annotation.gap : 32;
         const top = Math.min(startBox.top, endBox.top) - paddingY;
         const bottom = Math.max(startBox.bottom, endBox.bottom) + paddingY;
-        const centerTop = Math.min(startBox.centerY, endBox.centerY);
-        const centerBottom = Math.max(startBox.centerY, endBox.centerY);
-        const spannedBoxes = Array.from(layout.people.values())
-          .filter((box) => box.centerY >= centerTop && box.centerY <= centerBottom);
-        const anchorBoxes = spannedBoxes.length > 0 ? spannedBoxes : [startBox, endBox];
-        const minX = Math.min(...anchorBoxes.map((box) => box.left));
-        const maxX = Math.max(...anchorBoxes.map((box) => box.right));
-        const height = Math.max(annotationMinHeight, bottom - top);
-        const left = side === "right" ? maxX + gap : minX - gap - width;
-        const interactive = interactiveAnnotationIds.has(annotation.id);
-        let memberPersonIds = [];
-        let memberUnionIds = [];
-        let interactionLeft = left;
-        let interactionRight = left + width;
-        let interactionTop = top;
-        let interactionBottom = top + height;
-
-        if (interactive) {
-          const lineagePathIds = findAncestorPathIds(annotation.endPersonId, annotation.startPersonId, projection)
-            || findAncestorPathIds(annotation.startPersonId, annotation.endPersonId, projection);
-
-          if (lineagePathIds) {
-            memberPersonIds = uniqueOrdered(lineagePathIds);
-            memberUnionIds = memberPersonIds
-              .slice(0, -1)
-              .map((personId) => state.indexes.parentUnionByChild.get(personId))
-              .filter((unionId, memberIndex, unionIds) =>
-                unionId
-                && projection.unionIdSet.has(unionId)
-                && unionIds.indexOf(unionId) === memberIndex
-              );
-
-            const memberBoxes = memberPersonIds
-              .map((personId) => layout.people.get(personId))
-              .filter(Boolean);
-
-            if (memberBoxes.length > 0) {
-              const zoneMinX = Math.min(...memberBoxes.map((box) => box.left)) - lineageZonePaddingX;
-              const zoneMaxX = Math.max(...memberBoxes.map((box) => box.right)) + lineageZonePaddingX;
-              const zoneTop = Math.min(...memberBoxes.map((box) => box.top)) - lineageZonePaddingY;
-              const zoneBottom = Math.max(...memberBoxes.map((box) => box.bottom)) + lineageZonePaddingY;
-
-              interactionLeft = Math.min(left, zoneMinX);
-              interactionRight = Math.max(left + width, zoneMaxX);
-              interactionTop = Math.min(top, zoneTop);
-              interactionBottom = Math.max(top + height, zoneBottom);
-            }
-          }
-        }
+        const lineagePathIds = findAncestorPathIds(annotation.endPersonId, annotation.startPersonId, projection)
+          || findAncestorPathIds(annotation.startPersonId, annotation.endPersonId, projection)
+          || [];
+        const memberBoxes = [startBox, endBox, ...lineagePathIds.map((id) => layout.people.get(id)).filter(Boolean)];
+        const onRight = side === "right";
+        const bracketX = onRight
+          ? Math.max(...memberBoxes.map((box) => box.right)) + gap
+          : Math.min(...memberBoxes.map((box) => box.left)) - gap;
+        const viewId = lineageChapterViews.get(annotation.id);
 
         return {
           id: annotation.id || `annotation-${index}`,
           label: String(annotation.label || ""),
+          viewId: data.views[viewId] ? viewId : null,
           side,
-          left,
+          gap,
+          bracketX,
+          left: bracketX,
+          right: bracketX,
           top,
-          right: left + width,
-          bottom: top + height,
-          width,
-          height,
-          bracketGap: Math.max(28, gap - 22),
-          interactive,
-          memberPersonIds,
-          memberUnionIds,
-          interactionLeft,
-          interactionRight,
-          interactionTop,
-          interactionBottom
+          bottom
         };
       })
       .filter(Boolean);
@@ -2032,6 +1981,28 @@
     });
   }
 
+  function updateLineageIndex(viewId) {
+    const chapters = viewId === getCompleteViewId()
+      ? getViewsForFamilyGroup().filter(([id]) => id !== viewId)
+      : [];
+
+    lineageIndex.classList.toggle("hidden", chapters.length === 0);
+    lineageIndex.innerHTML = chapters.map(([id, view]) => `
+      <a href="${escapeHtml(buildFamilyTreeHref({ familyGroupId: state.currentFamilyGroupId, viewId: id }))}"
+         data-lineage-view="${escapeHtml(id)}">${escapeHtml(view.label)}</a>
+    `).join("");
+  }
+
+  function handleLineageChapterClick(event) {
+    const link = event.target.closest("[data-lineage-view]");
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    event.preventDefault();
+    setTreeControlsOpen(false);
+    requestRender({ viewId: link.getAttribute("data-lineage-view"), fit: true });
+    (isCompactControlsViewport() ? mobileViewTitle : viewTitle).focus({ preventScroll: true });
+  }
+
   function hasExplicitViewRequest() {
     const params = new URLSearchParams(window.location.search);
     return params.has("view") && Boolean(params.get("view"));
@@ -2046,7 +2017,7 @@
     treeControlsToggle?.setAttribute("aria-expanded", String(isOpen));
 
     if (isOpen && isCompactControlsViewport()) {
-      window.setTimeout(() => viewSelect?.focus(), 180);
+      viewSelect?.focus({ preventScroll: true });
     }
   }
 
@@ -2251,6 +2222,7 @@
     const totalCount = rawProjection.peopleIds.length;
 
     viewTitle.textContent = view.label;
+    mobileViewTitle.textContent = view.label;
     viewDescription.textContent = view.description;
     viewStats.textContent = rawProjection.empty
       ? "No lineage records loaded in this view yet."
@@ -2307,64 +2279,11 @@
     portraitLightboxCaption.textContent = "";
   }
 
-  function hideLineageHoverPill() {
-    if (!lineageHoverPill) return;
-    lineageHoverPill.classList.add("hidden");
-    lineageHoverPill.textContent = "";
-  }
-
-  function updateLineageHoverPill(label, pointerX, pointerY) {
-    if (!lineageHoverPill || !treeWrapper) return;
-
-    lineageHoverPill.textContent = label;
-    lineageHoverPill.classList.remove("hidden");
-
-    const offsetX = 18;
-    const offsetY = -18;
-    const pillRect = lineageHoverPill.getBoundingClientRect();
-    const maxX = Math.max(12, treeWrapper.clientWidth - pillRect.width - 12);
-    const maxY = Math.max(12, treeWrapper.clientHeight - pillRect.height - 12);
-    const nextX = Math.min(Math.max(12, pointerX + offsetX), maxX);
-    const nextY = Math.min(Math.max(12, pointerY + offsetY - pillRect.height), maxY);
-
-    lineageHoverPill.style.transform = `translate(${nextX}px, ${nextY}px)`;
-  }
-
   function updateActiveNodeSelection() {
     if (!state.scene) return;
 
     state.scene.nodeLayer.selectAll(".family-tree-node")
       .classed("is-active", (d) => d.id === state.activePersonId);
-  }
-
-  function updateLineageZoneSelection() {
-    if (!state.scene || !state.currentLayout) return;
-
-    const activeAnnotation = (state.currentLayout.annotations || []).find(
-      (annotation) => annotation.id === state.activeLineageZoneId
-    ) || null;
-    const hasActiveZone = Boolean(activeAnnotation);
-    const activePersonIds = new Set(activeAnnotation?.memberPersonIds || []);
-    const activeUnionIds = new Set(activeAnnotation?.memberUnionIds || []);
-
-    state.scene.annotationLayer.selectAll(".family-tree-annotation")
-      .classed("is-active", (d) => d.id === state.activeLineageZoneId);
-
-    state.scene.linkLayer.selectAll(".family-tree-spouse-line")
-      .classed("is-lineage-highlighted", (d) => hasActiveZone && activeUnionIds.has(d.unionId))
-      .classed("is-dimmed", (d) => hasActiveZone && !activeUnionIds.has(d.unionId));
-
-    state.scene.linkLayer.selectAll(".family-tree-descent-line")
-      .classed("is-lineage-highlighted", (d) => hasActiveZone && activeUnionIds.has(d.unionId))
-      .classed("is-dimmed", (d) => hasActiveZone && !activeUnionIds.has(d.unionId));
-
-    state.scene.unionLayer.selectAll(".family-tree-union")
-      .classed("is-lineage-highlighted", (d) => hasActiveZone && activeUnionIds.has(d.id))
-      .classed("is-dimmed", (d) => hasActiveZone && !activeUnionIds.has(d.id));
-
-    state.scene.nodeLayer.selectAll(".family-tree-node")
-      .classed("is-lineage-highlighted", (d) => hasActiveZone && activePersonIds.has(d.id))
-      .classed("is-dimmed", (d) => hasActiveZone && !activePersonIds.has(d.id));
   }
 
   function getSortedPeopleNames(personIds) {
@@ -2496,10 +2415,11 @@
 
     const defs = svg.append("defs");
     const zoomLayer = svg.append("g").attr("class", "family-tree-zoom-layer");
-    const annotationLayer = zoomLayer.append("g").attr("class", "family-tree-annotation-layer");
     const linkLayer = zoomLayer.append("g").attr("class", "family-tree-link-layer");
     const unionLayer = zoomLayer.append("g").attr("class", "family-tree-union-layer");
     const nodeLayer = zoomLayer.append("g").attr("class", "family-tree-node-layer");
+    // Position the labels and bracket ticks in screen pixels on every zoom.
+    const annotationLayer = svg.append("g").attr("class", "family-tree-annotation-layer");
 
     const zoom = d3.zoom()
       .scaleExtent([zoomMinScale, zoomMaxScale])
@@ -2515,53 +2435,19 @@
       .on("zoom", (event) => {
         state.currentTransform = event.transform;
         zoomLayer.attr("transform", event.transform);
+        zoomLayer.classed("is-overview", event.transform.k < overviewDetailScale);
+        zoomLayer.classed("is-atlas-overview", event.transform.k < 0.16);
+        positionAnnotations(annotationLayer);
       });
 
+    const constrainPan = zoom.constrain();
+    zoom.constrain((transform, extent, translateExtent) => {
+      const overview = state.overviewTransform;
+      if (overview && transform.k <= overview.k) return overview;
+      return constrainPan(transform, extent, translateExtent);
+    });
+
     svg.call(zoom);
-    svg.on("pointermove", (event) => {
-      if (!state.currentLayout) return;
-
-      if (event.buttons) {
-        if (state.activeLineageZoneId !== null) {
-          state.activeLineageZoneId = null;
-          updateLineageZoneSelection();
-        }
-        hideLineageHoverPill();
-        return;
-      }
-
-      const [pointerX, pointerY] = d3.pointer(event, svg.node());
-      const transform = state.currentTransform || { x: 0, y: 0, k: 1 };
-      const scale = Number.isFinite(transform.k) && transform.k !== 0 ? transform.k : 1;
-      const worldX = (pointerX - (transform.x || 0)) / scale;
-      const worldY = (pointerY - (transform.y || 0)) / scale;
-      const hoveredZone = (state.currentLayout.annotations || []).find((annotation) =>
-        annotation.interactive
-        && worldX >= annotation.interactionLeft
-        && worldX <= annotation.interactionRight
-        && worldY >= annotation.interactionTop
-        && worldY <= annotation.interactionBottom
-      );
-
-      const nextZoneId = hoveredZone ? hoveredZone.id : null;
-      if (state.activeLineageZoneId !== nextZoneId) {
-        state.activeLineageZoneId = nextZoneId;
-        updateLineageZoneSelection();
-      }
-
-      if (hoveredZone) {
-        updateLineageHoverPill(hoveredZone.label, pointerX, pointerY);
-      } else {
-        hideLineageHoverPill();
-      }
-    });
-    svg.on("pointerleave", () => {
-      if (state.activeLineageZoneId !== null) {
-        state.activeLineageZoneId = null;
-        updateLineageZoneSelection();
-      }
-      hideLineageHoverPill();
-    });
 
     return {
       svg,
@@ -2727,46 +2613,100 @@
     const annotationGroups = state.scene.annotationLayer.selectAll(".family-tree-annotation")
       .data(layout.annotations || [], (d) => d.id)
       .join((enter) => {
-        const group = enter.append("g")
-          .attr("class", "family-tree-annotation")
+        const group = enter.append("g").attr("class", "family-tree-annotation");
+        const heading = group.append("a")
+          .attr("class", "family-tree-annotation__heading")
+          .on("click", handleLineageChapterClick);
+        heading.append("rect")
+          .attr("class", "family-tree-annotation__target")
+          .attr("rx", 5)
           .attr("aria-hidden", "true");
-
-        group.append("rect")
-          .attr("class", "family-tree-annotation__banner")
-          .attr("rx", 26)
-          .attr("ry", 26);
-
-        group.append("path")
-          .attr("class", "family-tree-annotation__bracket");
-
-        group.append("text")
-          .attr("class", "family-tree-annotation__label");
-
+        heading.append("text").attr("class", "family-tree-annotation__label");
+        group.append("path").attr("class", "family-tree-annotation__bracket").attr("aria-hidden", "true");
         return group;
       });
 
-    annotationGroups
-      .attr("class", (d) => `family-tree-annotation family-tree-annotation--${d.side}`)
-      .attr("transform", (d) => `translate(${d.left}, ${d.top})`);
+    annotationGroups.attr("data-lineage-id", (d) => d.id);
+    const headings = annotationGroups.select(".family-tree-annotation__heading")
+      .attr("href", (d) => d.viewId ? buildFamilyTreeHref({ familyGroupId: state.currentFamilyGroupId, viewId: d.viewId }) : null)
+      .attr("data-lineage-view", (d) => d.viewId);
 
-    annotationGroups.select(".family-tree-annotation__banner")
-      .attr("width", (d) => d.width)
-      .attr("height", (d) => d.height);
-
-    annotationGroups.select(".family-tree-annotation__bracket")
-      .attr("d", (d) => {
-        if (d.side === "right") {
-          return `M 0 0 H ${-d.bracketGap} V ${d.height} H 0`;
-        }
-
-        return `M ${d.width} 0 H ${d.width + d.bracketGap} V ${d.height} H ${d.width}`;
-      });
-
-    annotationGroups.select(".family-tree-annotation__label")
-      .attr("x", (d) => d.width / 2)
-      .attr("y", (d) => d.height / 2)
-      .attr("transform", (d) => `rotate(-90 ${d.width / 2} ${d.height / 2})`)
+    headings.select(".family-tree-annotation__label")
+      .attr("x", 9)
       .text((d) => d.label);
+
+    headings.each(function (annotation) {
+      annotation.labelTextWidth = Math.ceil(this.querySelector("text").getComputedTextLength());
+    });
+    sizeAnnotationHeadings(headings);
+    positionAnnotations(state.scene.annotationLayer);
+  }
+
+  function sizeAnnotationHeadings(headings) {
+    const maxTextWidth = treeHost.clientWidth < 560 ? 148 : 230;
+    headings.each(function (annotation) {
+      const label = this.querySelector("text");
+      const textWidth = Math.min(maxTextWidth, annotation.labelTextWidth);
+      d3.select(label)
+        .attr("textLength", textWidth < annotation.labelTextWidth ? textWidth : null)
+        .attr("lengthAdjust", "spacingAndGlyphs");
+      annotation.labelWidth = textWidth + 18;
+      d3.select(this).select("rect")
+        .attr("y", -14)
+        .attr("width", annotation.labelWidth)
+        .attr("height", 28);
+    });
+  }
+
+  function positionAnnotations(annotationLayer) {
+    const { clientWidth: width, clientHeight: height } = treeHost;
+    const { x: offsetX, y: offsetY, k: scale } = state.currentTransform;
+    const edgePadding = 8;
+    const labelSpacing = 34;
+    const visible = [];
+
+    annotationLayer.selectAll(".family-tree-annotation").each(function (annotation) {
+      const outward = annotation.side === "right" ? 1 : -1;
+      const extraGap = Math.max(0, 12 - annotation.gap * scale);
+      const x = offsetX + annotation.bracketX * scale + outward * extraGap;
+      const top = offsetY + annotation.top * scale;
+      const bottom = offsetY + annotation.bottom * scale;
+      const onscreen = x >= edgePadding && x <= width - edgePadding && bottom >= 0 && top <= height;
+      const group = d3.select(this).attr("visibility", onscreen ? null : "hidden");
+      if (!onscreen) return;
+
+      const visibleTop = Math.max(top, 0);
+      const visibleBottom = Math.min(bottom, height);
+      const midpoint = (visibleTop + visibleBottom) / 2;
+      const anchorY = scale < overviewDetailScale ? midpoint : Math.min(midpoint, visibleTop + 18);
+      visible.push({ annotation, group, x, top, bottom, anchorY });
+    });
+
+    visible.sort((left, right) => left.anchorY - right.anchorY);
+    let nextY = 24;
+
+    visible.forEach(({ annotation, group, x, top, bottom, anchorY }, index) => {
+      const y = Math.max(nextY, Math.min(anchorY, height - 24 - (visible.length - index - 1) * labelSpacing));
+      nextY = y + labelSpacing;
+
+      const gap = 12;
+      const leftX = x - gap - annotation.labelWidth;
+      const rightX = x + gap;
+      const preferredX = annotation.side === "right" ? rightX : leftX;
+      const alternateX = annotation.side === "right" ? leftX : rightX;
+      const limitX = width - edgePadding - annotation.labelWidth;
+      const labelX = preferredX >= edgePadding && preferredX <= limitX
+        ? preferredX
+        : alternateX >= edgePadding && alternateX <= limitX
+          ? alternateX
+          : Math.max(edgePadding, Math.min(preferredX, limitX));
+      group.select(".family-tree-annotation__heading").attr("transform", `translate(${labelX}, ${y})`);
+
+      const tick = annotation.side === "right" ? -7 : 7;
+      const labelEdge = labelX < x ? labelX + annotation.labelWidth : labelX;
+      group.select(".family-tree-annotation__bracket")
+        .attr("d", `M ${x + tick} ${top} H ${x} V ${bottom} H ${x + tick} M ${x} ${anchorY} L ${labelEdge} ${y}`);
+    });
   }
 
   function updateScenePositions(layout, projection, rawProjection) {
@@ -2812,7 +2752,6 @@
       .attr("transform", (d) => `translate(${d.left}, ${d.top})`);
 
     updateActiveNodeSelection();
-    updateLineageZoneSelection();
   }
 
   function renderScene(layout, projection, rawProjection) {
@@ -2909,28 +2848,20 @@
       .attr("class", "family-tree-node__card")
       .attr("width", cardWidth)
       .attr("height", cardHeight)
-      .attr("rx", 18)
-      .attr("ry", 18);
-
-    nodeGroups.append("rect")
-      .attr("class", "family-tree-node__accent")
-      .attr("width", cardWidth)
-      .attr("height", 10)
-      .attr("rx", 18)
-      .attr("ry", 18)
-      .attr("fill", (d) => d.accentColor);
+      .attr("rx", 10);
 
     nodeGroups.append("circle")
       .attr("class", "family-tree-node__portrait-ring")
       .attr("cx", cardWidth / 2)
-      .attr("cy", 34)
-      .attr("r", portraitRadius + 4);
+      .attr("cy", portraitCenterY)
+      .attr("r", portraitRadius + 2)
+      .attr("stroke", (d) => d.accentColor);
 
     nodeGroups.append("image")
       .attr("class", "family-tree-node__portrait")
       .attr("href", (d) => getPortraitThumbnail(d.person, 128))
       .attr("x", cardWidth / 2 - portraitRadius)
-      .attr("y", 34 - portraitRadius)
+      .attr("y", portraitCenterY - portraitRadius)
       .attr("width", portraitRadius * 2)
       .attr("height", portraitRadius * 2)
       .attr("clip-path", (d) => `url(#tree-portrait-clip-${d.id})`)
@@ -2942,25 +2873,32 @@
     nodeGroups.append("text")
       .attr("class", "family-tree-node__name")
       .attr("x", cardWidth / 2)
-      .attr("y", 80)
-      .text((d) => d.displayName);
+      .attr("y", 79)
+      .text((d) => d.displayName)
+      .each(function () {
+        const availableWidth = cardWidth - 22;
+        if (this.getComputedTextLength() > availableWidth) {
+          this.setAttribute("textLength", availableWidth);
+          this.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+      });
 
     nodeGroups.append("text")
       .attr("class", "family-tree-node__title")
       .attr("x", cardWidth / 2)
-      .attr("y", 99)
+      .attr("y", 98)
       .text((d) => d.displayTitle);
 
     nodeGroups.append("text")
       .attr("class", "family-tree-node__life")
       .attr("x", cardWidth / 2)
-      .attr("y", 115)
+      .attr("y", 113)
       .text((d) => d.displayLife);
 
     const toggleGroups = nodeGroups.filter((d) => d.hasChildren)
       .append("g")
       .attr("class", "family-tree-node__toggle")
-      .attr("transform", `translate(${cardWidth - 20}, ${cardHeight - 20})`)
+      .attr("transform", `translate(${cardWidth - 20}, 20)`)
       .on("click", (event, d) => {
         event.stopPropagation();
         toggleCollapse(d.id);
@@ -2974,7 +2912,6 @@
       .text((d) => (d.isCollapsed ? "+" : "−"));
 
     updateActiveNodeSelection();
-    updateLineageZoneSelection();
   }
 
   function getMinimumReadableScale(viewId = state.currentViewId) {
@@ -2982,28 +2919,43 @@
       return zoomMinScale;
     }
 
-    return isCompactControlsViewport() ? 0.48 : 0.62;
+    return isCompactControlsViewport() ? 0.60 : 0.62;
+  }
+
+  function getFitTransform(bounds, minimumScale, annotatedOverview = false) {
+    const { clientWidth: width, clientHeight: height } = treeHost;
+    if (!width || !height || !bounds.width || !bounds.height) return null;
+
+    const padding = annotatedOverview ? 28 : 48;
+    const compactOverview = annotatedOverview && width < 560;
+    const leftPadding = compactOverview ? Math.min(196, width * 0.66) : padding;
+    const rightPadding = compactOverview ? 16 : padding;
+    const usableWidth = width - leftPadding - rightPadding;
+    const usableHeight = height - padding * 2;
+    const scale = Math.max(
+      minimumScale,
+      Math.min(1.5, usableWidth / bounds.width, usableHeight / bounds.height)
+    );
+
+    const translateX = leftPadding + usableWidth / 2 - (bounds.minX + bounds.width / 2) * scale;
+    const scaledHeight = bounds.height * scale;
+    const alignToTop = !annotatedOverview && minimumScale > zoomMinScale && scaledHeight > usableHeight;
+    const top = alignToTop ? padding : (height - scaledHeight) / 2;
+    const translateY = top - bounds.minY * scale;
+    return d3.zoomIdentity.translate(translateX, translateY).scale(scale);
+  }
+
+  function updateOverviewTransform() {
+    const layout = state.currentLayout;
+    state.overviewTransform = layout?.annotations?.length
+      ? getFitTransform(layout.bounds, annotatedOverviewMinScale, true)
+      : null;
+    state.scene.zoom.scaleExtent([state.overviewTransform?.k ?? zoomMinScale, zoomMaxScale]);
   }
 
   function fitToBounds(bounds, useTransition = true, minimumScale = zoomMinScale) {
-    const hostRect = treeHost.getBoundingClientRect();
-    if (hostRect.width === 0 || hostRect.height === 0 || bounds.width === 0 || bounds.height === 0) return;
-
-    const padding = 48;
-    const scale = Math.max(
-      minimumScale,
-      Math.min(
-        1.5,
-        Math.min(
-          (hostRect.width - padding * 2) / bounds.width,
-          (hostRect.height - padding * 2) / bounds.height
-        )
-      )
-    );
-
-    const translateX = hostRect.width / 2 - (bounds.minX + bounds.width / 2) * scale;
-    const translateY = hostRect.height / 2 - (bounds.minY + bounds.height / 2) * scale;
-    const transform = d3.zoomIdentity.translate(translateX, translateY).scale(scale);
+    const transform = state.overviewTransform || getFitTransform(bounds, minimumScale);
+    if (!transform) return;
 
     if (useTransition) {
       state.scene.svg.transition().duration(450).call(state.scene.zoom.transform, transform);
@@ -3018,12 +2970,12 @@
     const box = state.currentLayout.people.get(personId);
     if (!box) return;
 
-    const hostRect = treeHost.getBoundingClientRect();
-    if (hostRect.width === 0 || hostRect.height === 0) return;
+    const { clientWidth: width, clientHeight: height } = treeHost;
+    if (!width || !height) return;
 
     const scale = Math.max(state.currentTransform.k || 1, 1);
-    const translateX = hostRect.width / 2 - box.centerX * scale;
-    const translateY = hostRect.height / 2 - box.centerY * scale;
+    const translateX = width / 2 - box.centerX * scale;
+    const translateY = height / 2 - box.centerY * scale;
     const transform = d3.zoomIdentity.translate(translateX, translateY).scale(scale);
 
     state.scene.svg.transition().duration(400).call(state.scene.zoom.transform, transform);
@@ -3190,6 +3142,10 @@
       populateViewSelect();
     }
 
+    if (switchingView) {
+      updateLineageIndex(viewId);
+    }
+
     syncFamilyGroupLinks();
 
     const seededProjection = projectView(viewId);
@@ -3205,6 +3161,7 @@
       showEmptyState(rawProjection.view);
       state.currentProjection = rawProjection;
       state.currentLayout = null;
+      updateOverviewTransform();
       state.currentAutoLayout = null;
       state.currentUnionInfos = [];
       hideSearchResults();
@@ -3225,6 +3182,7 @@
     state.currentAutoLayout = layout.autoLayout || layout;
     state.currentUnionInfos = layout.unionInfos || [];
     state.currentLayout = layout;
+    updateOverviewTransform();
     renderScene(layout, projection, rawProjection);
 
     if (state.pendingFocus && layout.people.has(state.pendingFocus.personId)) {
@@ -3276,6 +3234,17 @@
       state.indexes = buildIndexes();
       state.currentFamilyGroupId = getInitialFamilyGroupId();
       state.scene = initializeScene();
+      new ResizeObserver(() => {
+        if (!state.currentLayout) return;
+        const wasAtOverview = state.overviewTransform?.k === state.currentTransform.k;
+        updateOverviewTransform();
+        sizeAnnotationHeadings(state.scene.annotationLayer.selectAll(".family-tree-annotation__heading"));
+        if (wasAtOverview && state.overviewTransform) {
+          state.scene.svg.call(state.scene.zoom.transform, state.overviewTransform);
+        } else {
+          positionAnnotations(state.scene.annotationLayer);
+        }
+      }).observe(treeHost);
       populateViewSelect();
       syncFamilyGroupLinks();
 
@@ -3285,8 +3254,10 @@
           viewId: event.target.value,
           fit: true
         });
+        if (isCompactControlsViewport()) mobileViewTitle.focus({ preventScroll: true });
       });
 
+      lineageIndex.addEventListener("click", handleLineageChapterClick);
       searchInput.addEventListener("input", handleSearchInput);
       searchInput.addEventListener("keydown", handleSearchKeydown);
 
@@ -3407,6 +3378,12 @@
               showWelcomeChoices();
               treeWelcomeChoices?.querySelector("button")?.focus();
             }
+            return;
+          }
+
+          if (isCompactControlsViewport() && treeViewPanel.classList.contains("is-open")) {
+            setTreeControlsOpen(false);
+            treeControlsToggle.focus();
             return;
           }
 

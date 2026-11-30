@@ -1105,20 +1105,106 @@ test("family tree uses initials medallions for people without portrait artwork",
   await expect(page.locator("#character-sheet-content img")).toHaveAttribute("src", /^data:image\/svg\+xml/);
 });
 
-test("family tree controls use a compact drawer on phones", async ({ page }) => {
+test("family tree navigation switches from Hobbits back to Elves and Men", async ({ page }) => {
+  await page.goto("/family_tree/family_tree.html?family=elves-men&view=all_lineages");
+
+  const hobbits = page.locator('[data-family-tree-group-link="hobbits"]');
+  const elvesAndMen = page.locator('[data-family-tree-group-link="elves-men"]');
+  const familyMenu = page.locator(".atlas-map-nav__menu").filter({ has: elvesAndMen }).locator("summary");
+
+  await expect(elvesAndMen).toHaveAttribute("aria-current", "page");
+  await familyMenu.hover();
+  await hobbits.click();
+  await expect(page).toHaveURL(/family=hobbits/);
+  await page.getByRole("button", { name: /View the complete genealogy/i }).click();
+  await expect(page.locator("#tree-view-title")).toHaveText("All Hobbit Families");
+  await expect(hobbits).toHaveAttribute("aria-current", "page");
+
+  await familyMenu.hover();
+  await elvesAndMen.click();
+  await expect(page).toHaveURL(/family=elves-men/);
+  await expect(elvesAndMen).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: /Find a person/i }).click();
+  await page.getByRole("searchbox", { name: /Search this family volume/i }).fill("Aragorn");
+  await expect(page.locator('[data-welcome-person-id="aragorn_second"]')).toBeVisible();
+});
+
+test("family tree overview headings stay readable through zoom and open the matching chapter", async ({ page }) => {
+  await page.goto("/family_tree/family_tree.html?family=elves-men&view=all_lineages", { waitUntil: "domcontentloaded" });
+
+  const chapters = page.getByRole("navigation", { name: "Lineage chapters" });
+  await expect(chapters.getByRole("link")).toHaveText([
+    "Kings of Arnor", "Kings of Arthedain", "Chieftains of the Dúnedain"
+  ]);
+
+  const canvas = page.locator(".family-tree-canvas");
+  const headings = canvas.locator("a[data-lineage-view]");
+  await expect(headings).toHaveCount(3);
+  for (const heading of await headings.all()) {
+    await expect(heading).toBeInViewport({ ratio: 0.99 });
+  }
+
+  const heading = headings.filter({ hasText: "Kings of Arnor" });
+  const initialBounds = await heading.boundingBox();
+  const overviewTransform = await canvas.evaluate((element) => element.__zoom);
+  await page.mouse.move(initialBounds.x + initialBounds.width + 20, initialBounds.y + initialBounds.height / 2);
+  await page.mouse.wheel(0, -150);
+  await expect.poll(() => canvas.evaluate((element) => element.__zoom.k)).toBeGreaterThan(overviewTransform.k);
+  await expect(heading).toBeInViewport({ ratio: 0.99 });
+  expect((await heading.boundingBox()).height).toBeCloseTo(initialBounds.height);
+
+  const canvasBounds = await canvas.boundingBox();
+  await page.mouse.move(canvasBounds.x + canvasBounds.width - 40, canvasBounds.y + 90);
+  await page.mouse.wheel(0, 1000);
+  await expect.poll(() => canvas.evaluate((element) => element.__zoom)).toEqual(overviewTransform);
+  for (const label of await headings.all()) {
+    await expect(label).toBeInViewport({ ratio: 0.99 });
+  }
+  await heading.focus();
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/view=kings_of_arnor/);
+  await expect(page.locator("#tree-view-title")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Elendil: open character details", exact: true })).toBeInViewport();
+});
+
+test("family tree controls and chapter title sit above the phone canvas", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/family_tree/family_tree.html?family=hobbits&view=hobbit_baggins", { waitUntil: "domcontentloaded" });
+  await page.goto("/family_tree/family_tree.html?family=elves-men&view=all_lineages", { waitUntil: "domcontentloaded" });
 
   const toggle = page.getByRole("button", { name: /Browse tree/i });
+  const title = page.locator("#tree-mobile-title");
+  const panel = page.locator("#tree-view-panel");
+  await expect(title).toHaveText("All Lineages");
   await expect(toggle).toBeVisible();
-  await expect(page.locator("#tree-view-panel")).not.toHaveClass(/is-open/);
+  await expect(panel).toBeHidden();
+
+  const header = await page.locator(".tree-header").boundingBox();
+  const canvas = await page.locator("#family-tree-host").boundingBox();
+  expect(canvas.y).toBeGreaterThanOrEqual(header.y + header.height);
+
+  const headings = page.locator("svg a[data-lineage-view]");
+  await expect(headings).toHaveCount(3);
+  const boxes = [];
+  for (const heading of await headings.all()) {
+    await expect(heading).toBeInViewport({ ratio: 0.99 });
+    boxes.push(await heading.boundingBox());
+  }
+  expect(boxes[0].y + boxes[0].height).toBeLessThan(boxes[1].y);
+  expect(boxes[1].y + boxes[1].height).toBeLessThan(boxes[2].y);
 
   await toggle.click();
-  await expect(page.locator("#tree-view-panel")).toHaveClass(/is-open/);
-  await expect(page.getByRole("button", { name: /Close family tree controls/i })).toBeVisible();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
 
-  await page.getByRole("button", { name: /Close family tree controls/i }).click();
-  await expect(page.locator("#tree-view-panel")).not.toHaveClass(/is-open/);
+  await toggle.click();
+  await panel.getByRole("link", { name: "Kings of Arthedain" }).click();
+  await expect(panel).toBeHidden();
+  await expect(title).toHaveText("Kings of Arthedain");
+  await expect(title).toBeFocused();
+  await expect(page.getByRole("button", { name: "Amlaith: open character details", exact: true })).toBeInViewport();
 });
 
 test("family tree family groups filter switch view options", async ({ page }) => {

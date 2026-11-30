@@ -18,6 +18,7 @@
 <body class="family-tree-page">
   <div id="tree">
     <h1 class="visually-hidden">Middle-earth Family Trees</h1>
+    <header class="tree-header">
     <nav class="atlas-map-nav" aria-label="Atlas navigation">
       <a class="atlas-map-nav__link atlas-map-nav__link--home" href="../index.html">
         <i class="material-icons">home</i>
@@ -67,7 +68,7 @@
         </summary>
 
         <div class="atlas-map-nav__dropdown">
-          <a class="atlas-map-nav__link atlas-map-nav__link--current" href="family_tree.html?family=elves-men" aria-current="page" data-family-tree-group-link="elves-men">
+          <a class="atlas-map-nav__link" href="family_tree.html?family=elves-men" data-family-tree-group-link="elves-men">
             <i class="material-icons">account_tree</i>
             <span>Elves and Men</span>
           </a>
@@ -78,6 +79,49 @@
         </div>
       </details>
     </nav>
+
+    <div class="tree-mobile-bar">
+      <h2 id="tree-mobile-title" tabindex="-1">Family Tree</h2>
+      <button id="tree-controls-toggle" class="tree-controls-toggle" type="button" aria-controls="tree-view-panel" aria-expanded="false">
+        <span class="material-icons" aria-hidden="true">account_tree</span>
+        <span>Browse tree</span>
+      </button>
+    </div>
+
+    <aside id="tree-view-panel" class="tree-view-panel" aria-labelledby="tree-view-title">
+      <button id="tree-controls-close" class="tree-view-panel__close" type="button" aria-label="Close family tree controls">
+        <span class="material-icons" aria-hidden="true">close</span>
+      </button>
+      <h2 id="tree-view-title" tabindex="-1">Family Tree</h2>
+
+      <label class="tree-view-panel__field" for="tree-view">
+        <span>Switch view</span>
+        <select id="tree-view"></select>
+      </label>
+
+      <label class="tree-view-panel__field" for="tree-search">
+        <span>Search current view</span>
+        <input id="tree-search" type="search" placeholder="Search people, houses, realms..." autocomplete="off" />
+      </label>
+
+      <div id="tree-search-results" class="tree-search-results hidden" aria-live="polite"></div>
+      <nav id="tree-lineage-index" class="tree-lineage-index hidden" aria-label="Lineage chapters"></nav>
+
+      <p id="tree-view-description" class="tree-view-panel__description"></p>
+      <p id="tree-view-stats" class="tree-view-panel__stats" aria-live="polite"></p>
+
+      <div class="tree-view-panel__actions">
+        <button id="reset-view" type="button">
+          <span class="material-icons" aria-hidden="true">center_focus_strong</span>
+          <span>Reset view</span>
+        </button>
+        <button id="tree-reopen-welcome" type="button">
+          <span class="material-icons" aria-hidden="true">menu_book</span>
+          <span>Choose another path</span>
+        </button>
+      </div>
+    </aside>
+    </header>
 
     <section id="tree-welcome" class="tree-welcome hidden" aria-labelledby="tree-welcome-title">
       <div class="tree-welcome__backdrop" aria-hidden="true"></div>
@@ -146,47 +190,7 @@
       </div>
     </section>
 
-    <button id="tree-controls-toggle" class="tree-controls-toggle" type="button" aria-controls="tree-view-panel" aria-expanded="false">
-      <span class="material-icons" aria-hidden="true">account_tree</span>
-      <span>Browse tree</span>
-    </button>
-
-    <aside id="tree-view-panel" class="tree-view-panel" aria-labelledby="tree-view-title">
-      <button id="tree-controls-close" class="tree-view-panel__close" type="button" aria-label="Close family tree controls">
-        <span class="material-icons" aria-hidden="true">close</span>
-      </button>
-      <p class="tree-view-panel__eyebrow">Canonical Tree View</p>
-      <h2 id="tree-view-title">Family Tree</h2>
-
-      <label class="tree-view-panel__field" for="tree-view">
-        <span>Switch view</span>
-        <select id="tree-view"></select>
-      </label>
-
-      <label class="tree-view-panel__field" for="tree-search">
-        <span>Search current view</span>
-        <input id="tree-search" type="search" placeholder="Search people, houses, realms..." autocomplete="off" />
-      </label>
-
-      <div id="tree-search-results" class="tree-search-results hidden" aria-live="polite"></div>
-
-      <p id="tree-view-description" class="tree-view-panel__description"></p>
-      <p id="tree-view-stats" class="tree-view-panel__stats" aria-live="polite"></p>
-
-      <div class="tree-view-panel__actions">
-        <button id="reset-view" type="button">
-          <span class="material-icons" aria-hidden="true">center_focus_strong</span>
-          <span>Reset view</span>
-        </button>
-        <button id="tree-reopen-welcome" type="button">
-          <span class="material-icons" aria-hidden="true">menu_book</span>
-          <span>Choose another path</span>
-        </button>
-      </div>
-    </aside>
-
     <div id="family-tree-host" aria-label="Family tree canvas"></div>
-    <div id="lineage-hover-pill" class="lineage-hover-pill hidden" aria-hidden="true"></div>
 
 
     <div id="tree-empty-state" class="tree-empty-state hidden" role="status" aria-live="polite">
@@ -197,7 +201,10 @@
       </div>
     </div>
 
-    <div id="tree-hint" class="hint">Drag to pan | Scroll to zoom | Click a person for details</div>
+    <div class="hint">
+      <span class="hint__desktop">Drag to pan · Scroll to zoom · Click a person for details</span>
+      <span class="hint__mobile">Drag to pan · Pinch to zoom</span>
+    </div>
   </div>
 
   <section id="character-sheet" class="character-sheet hidden">
