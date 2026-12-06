@@ -1,25 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Minas Tirith Map</title>
+    <title>Minas Tirith Atlas | The White City</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta charset="utf-8">
+    <meta name="description" content="Open the Citadel folio and explore the map of Minas Tirith, the White City of Gondor.">
     <link rel="preload" href="../../assets/vendor/fonts/material-icons-v145.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../assets/vendor/fonts.css">
     <link rel="stylesheet" href="../../plugins/leaflet/leaflet.css" />
     <link rel="stylesheet" href="../../plugins/leaflet-sidebar.css" />
     <link rel="stylesheet" href="../shared/map-shell.css">
+    <link rel="stylesheet" href="../shared/study-desk.css">
+    <link rel="stylesheet" href="../shared/volume-introduction.css">
     <link rel="icon" href="../../assets/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../../plugins/atlas-map-theme.css" />
+    <link rel="stylesheet" href="minas-tirith-volume.css">
+    <link rel="stylesheet" href="../shared/volume-consistency.css">
+    <link rel="stylesheet" href="../../plugins/atlas-navigation-type.css">
 </head>
 
-<body>
+<body class="minas-tirith-volume atlas-study-desk" data-atlas-volume="minas-tirith">
+    <div class="minas-tirith-volume-cover" data-atlas-volume-cover aria-hidden="true">
+        <div class="minas-tirith-volume-cover__pages"></div>
+        <div class="minas-tirith-volume-cover__cast-shadow"></div>
+        <div class="minas-tirith-volume-cover__board">
+            <div class="minas-tirith-volume-cover__inside"></div>
+            <div class="minas-tirith-volume-cover__edge"></div>
+            <div class="minas-tirith-volume-cover__face">
+                <div class="minas-tirith-volume-cover__spine"></div>
+                <div class="minas-tirith-volume-cover__frame">
+                    <img class="atlas-cover-ornament" src="./assets/white-tree-ornament.svg" width="120" height="64" alt="">
+                    <p class="minas-tirith-volume-cover__eyebrow">The Fifth Volume</p>
+                    <p class="minas-tirith-volume-cover__title">Minas Tirith</p>
+                    <p class="minas-tirith-volume-cover__subtitle">The White City of Gondor</p>
+                </div>
+                <div class="minas-tirith-volume-cover__light"></div>
+            </div>
+        </div>
+    </div>
     <div id="sidebar" class="sidebar collapsed">
         <!-- Nav tabs -->
         <div class="sidebar-tabs">
             <ul role="tablist">
-                <li><a href="#paths" role="tab"><i class="material-icons">hiking</i> Campsites and Paths</a></li>
-                <li><a href="#settlements" role="tab"><i class="material-icons">fort</i> Settlements</a></li>
+                <li class="atlas-frontispiece-tab">
+                    <a href="#frontispiece" role="tab" aria-label="Open Minas Tirith frontispiece">
+                        <i class="material-icons" aria-hidden="true">menu_book</i> Frontispiece
+                    </a>
+                </li>
                 <li><a href="#geography" role="tab"><i class="material-icons">terrain</i> Geography</a></li>
                 <li><a href="#battles" role="tab">
                     <span class="material-symbols-outlined">swords</span> Battles
@@ -39,50 +66,39 @@
 
         <!-- Tab panes -->
         <div class="sidebar-content">
-            <div class="sidebar-pane" id="paths">
+            <div class="sidebar-pane atlas-frontispiece-pane" id="frontispiece">
                 <h1 class="sidebar-header">
-                    Paths
+                    Minas Tirith
                     <span class="sidebar-close"><i class="material-icons">chevron_left</i></span>
                 </h1>
-                    <h2>Campsites</h2>
-                <div id="campsSection">
-                    <label for="allCampCheckbox">
-                        <input type="checkbox" id="allCampCheckbox" data-toggle-all="#campsSection input.campCheckbox" /> All
-                    </label>
-                    <label for="berencampsitesCheckbox">
-                      <input type="checkbox" class="campCheckbox" id="berencampsitesCheckbox" /> Beren Campsites
-                    </label>
-                </div>
-                    <h2>Paths</h2>
-                <div id="pathsSection">
-                    <label for="allPathCheckbox">
-                        <input type="checkbox" id="allPathCheckbox" data-toggle-all="#pathsSection input.pathCheckbox" /> All
-                    </label>
-                    <label for="beren_pathCheckbox">
-                    <input type="checkbox" class="pathCheckbox" id="beren_pathCheckbox" /> Beren
-                    </label>
-                </div>
-            </div>
-
-            <div class="sidebar-pane" id="settlements">
-                <h1 class="sidebar-header">
-                    Settlements
-                    <span class="sidebar-close"><i class="material-icons">chevron_left</i></span>
-                </h1>
-                <div id="settlementsSection">
-                    <label for="allSettlementCheckbox">
-                        <input type="checkbox" id="allSettlementCheckbox" data-toggle-all="#settlementsSection input.settlementCheckbox" /> All
-                    </label>
-                    <label for="menCheckbox">
-                      <input type="checkbox" class="settlementCheckbox" id="menCheckbox" /> Men
-                    </label>
-                    <label for="elvesCheckbox">
-                      <input type="checkbox" class="settlementCheckbox" id="elvesCheckbox" /> Elves
-                    </label>
-                    <label for="dwarvesCheckbox">
-                        <input type="checkbox" class="settlementCheckbox" id="dwarvesCheckbox" /> Dwarves
-                    </label>
-                </div>
+                <section class="atlas-frontispiece" aria-labelledby="minasTirithFrontispieceTitle">
+                    <p class="atlas-frontispiece__eyebrow">The Fifth Volume</p>
+                    <img class="atlas-frontispiece__ornament" src="./assets/white-tree-ornament.svg" width="120" height="64" alt="">
+                    <h2 id="minasTirithFrontispieceTitle" class="atlas-frontispiece__title">The White City of Gondor</h2>
+                    <p class="atlas-frontispiece__copy">Seven walls climb the eastern shoulder of Mount Mindolluin. At their summit, the White Tree stands in the Court of the Fountain.</p>
+                    <div class="atlas-chapter-list">
+                        <button class="atlas-chapter-card" type="button" data-frontispiece-action="map">
+                            <span class="atlas-chapter-card__medallion"><i class="material-icons" aria-hidden="true">map</i></span>
+                            <span class="atlas-chapter-card__copy">
+                                <strong>Unfold the City Plan</strong>
+                                <span>Set the folio aside and survey the White City.</span>
+                            </span>
+                            <i class="material-icons atlas-chapter-card__chevron" aria-hidden="true">open_in_full</i>
+                        </button>
+                        <button class="atlas-chapter-card" type="button" data-atlas-pane="geography">
+                            <span class="atlas-chapter-card__medallion"><i class="material-icons" aria-hidden="true">terrain</i></span>
+                            <span class="atlas-chapter-card__copy">
+                                <strong>Geography</strong>
+                                <span>Open the atlas’s terrain and water layers.</span>
+                            </span>
+                            <i class="material-icons atlas-chapter-card__chevron" aria-hidden="true">chevron_right</i>
+                        </button>
+                    </div>
+                    <p class="atlas-frontispiece__return-note">
+                        <i class="material-icons" aria-hidden="true">menu_book</i>
+                        The book tab returns to this frontispiece.
+                    </p>
+                </section>
             </div>
 
             <div class="sidebar-pane" id="geography">
@@ -174,6 +190,11 @@
 
             <div class="sidebar-pane" id="settings">
                 <h1 class="sidebar-header">Settings<span class="sidebar-close"><i class="material-icons">chevron_left</i></span></h1>
+                <section class="atlas-project-card atlas-introduction-card" aria-label="Volume introductions">
+                    <p class="atlas-project-card__eyebrow">Volume introductions</p>
+                    <button class="atlas-pane-link" type="button" data-atlas-introduction-reset>Show volume introductions again</button>
+                    <p class="atlas-introduction-card__status" data-atlas-introduction-status aria-live="polite">First visits open each volume’s frontispiece automatically.</p>
+                </section>
                 <section class="atlas-project-card" aria-label="About this atlas">
                     <p class="atlas-project-card__eyebrow">About this atlas</p>
                     <a class="atlas-project-card__link" href="../../about.html">Unofficial fan project <span aria-hidden="true">&middot;</span> Credits &amp; provenance</a>
@@ -202,7 +223,7 @@
                 </a>
                 <a class="atlas-map-nav__link" href="../numenor/numenor.html">
                     <i class="material-icons">map</i>
-                    <span>Numenor</span>
+                    <span>Númenor</span>
                 </a>
                 <a class="atlas-map-nav__link" href="../middle_earth/middle-earth.html">
                     <i class="material-icons">map</i>
@@ -245,6 +266,8 @@
     <script src="../../plugins/atlas-map-nav.js"></script>
     <script src="../../plugins/atlas-map-theme.js"></script>
     <script src="../../plugins/atlas-map-sounds.js"></script>
+    <script src="../shared/volume-introduction.js"></script>
+    <script src="minas-tirith-volume.js"></script>
     <script type="module" src="../../plugins/leaflet-arrowheads.js"></script>
     <script type="module" src="../../plugins/leaflet.geometryutil.js"></script>
     <script type="module" src="../shared/map-page.js"></script>

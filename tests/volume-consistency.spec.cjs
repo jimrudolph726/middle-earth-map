@@ -4,6 +4,7 @@ const volumes = [
   ['numenor', '/maps/numenor/numenor.html'],
   ['middle-earth', '/maps/middle_earth/middle-earth.html'],
   ['shire', '/maps/the_shire/the_shire.html'],
+  ['minas-tirith', '/maps/minas_tirith/minas_tirith.html'],
 ];
 
 test('popup space follows phone rotation and smaller screens', async ({ page }) => {

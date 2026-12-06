@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64">
+  <defs>
+    <path id="star" d="M0-2.8.7-.7 2.8 0 .7.7 0 2.8-.7.7-2.8 0-.7-.7Z"/>
+    <path id="boughs" d="M60 50c-3-7-9-7-13-10-4-3-5-7-4-10m17 15c-2-7-7-10-10-14-3-4-3-8-2-11m12 19c-3-5-5-10-4-16m-7 16c-5-1-8-1-11-7m14 1c-4-1-7-3-8-7"/>
+    <linearGradient id="silver" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#687780"/>
+      <stop offset=".55" stop-color="#A9B0B2"/>
+      <stop offset="1" stop-color="#687780"/>
+    </linearGradient>
+  </defs>
+  <g fill="#687780">
+    <use href="#star" x="60" y="4"/>
+    <use href="#star" x="50" y="6"/>
+    <use href="#star" x="70" y="6"/>
+    <use href="#star" x="41" y="10"/>
+    <use href="#star" x="79" y="10"/>
+    <use href="#star" x="34" y="16"/>
+    <use href="#star" x="86" y="16"/>
+  </g>
+  <g fill="none" stroke="url(#silver)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M54 15h12m-11-2-2-5 4 2 3-2 3 2 4-2-2 5Z" stroke-width=".9"/>
+    <g stroke-width="1.5">
+      <path d="M49 59q7 0 11-4 4 4 11 4M60 56V20"/>
+      <use href="#boughs"/>
+      <use href="#boughs" transform="translate(120) scale(-1 1)"/>
+    </g>
+    <path d="M3 41h22l5-5 5 5-5 5-5-5m92 0H95l-5-5-5 5 5 5 5-5" stroke-width=".85"/>
+  </g>
+  <circle cx="60" cy="60" r="1.45" fill="#A34F38"/>
+</svg>

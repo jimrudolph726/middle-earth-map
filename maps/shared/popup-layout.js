@@ -1,7 +1,7 @@
 // Popup space is measured inside Leaflet's map, not the wider browser viewport.
 // The visible navigation remains available above the reading surface on phones.
 export function initializePopupLayout(map) {
-  if (!['beleriand', 'numenor', 'middle-earth', 'shire'].includes(document.body.dataset.atlasVolume)) return;
+  if (!document.body.dataset.atlasVolume) return;
   const container = map.getContainer();
   const navigation = document.querySelector('.atlas-map-nav');
   let pending = 0;

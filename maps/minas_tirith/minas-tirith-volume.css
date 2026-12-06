@@ -1,0 +1,357 @@
+/* White Stone and Citadel Night */
+.minas-tirith-volume {
+  --minas-white-stone: #F1F0E8;
+  --minas-limestone: #DCD8CA;
+  --minas-silver: #A9B0B2;
+  --minas-storm: #687780;
+  --minas-charcoal: #292C2D;
+  --minas-night: #15191A;
+  --minas-ember: #A34F38;
+  --minas-ink-soft: color-mix(in srgb, var(--minas-storm), var(--minas-night) 28%);
+  --minas-cloth: url('../beleriand/assets/materials/beleriand-cloth-v1.webp');
+  --minas-paper: url('../../assets/map_parchment.png');
+  --atlas-walnut-950: var(--minas-night);
+  --atlas-walnut-900: var(--minas-charcoal);
+  --atlas-walnut-800: var(--minas-charcoal);
+  --atlas-walnut-700: var(--minas-ink-soft);
+  --atlas-parchment-100: var(--minas-white-stone);
+  --atlas-parchment-200: var(--minas-limestone);
+  --atlas-parchment-300: var(--minas-limestone);
+  --atlas-ink: var(--minas-night);
+  --atlas-ink-soft: var(--minas-ink-soft);
+  --atlas-gold: var(--minas-silver);
+  --atlas-gold-light: var(--minas-limestone);
+  --atlas-oxblood: var(--minas-ink-soft);
+  --atlas-oxblood-deep: var(--minas-charcoal);
+  --atlas-shadow: rgb(21 25 26 / 45%);
+  color: var(--atlas-ink);
+}
+
+/* Limestone rails and a charcoal cloth mat above the shared mahogany desk. */
+.minas-tirith-volume .atlas-physical-map__surface--minas-tirith {
+  filter: drop-shadow(0 9px 14px rgb(21 25 26 / 48%));
+}
+
+.minas-tirith-volume .atlas-physical-mat-pane--minas-tirith .atlas-physical-mat__layer--surface {
+  filter: grayscale(1) brightness(.6);
+}
+
+.minas-tirith-volume .atlas-physical-frame__line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: geometricPrecision;
+}
+
+.minas-tirith-volume .atlas-physical-frame__line--shadow { stroke: var(--minas-night); }
+.minas-tirith-volume .atlas-physical-frame__line--outer { stroke: var(--minas-limestone); }
+.minas-tirith-volume .atlas-physical-frame__line--rail { stroke: var(--minas-white-stone); }
+.minas-tirith-volume .atlas-physical-frame__line--patina { stroke: var(--minas-silver); }
+.minas-tirith-volume .atlas-physical-frame__line--highlight { stroke: var(--minas-white-stone); }
+
+.minas-tirith-volume .atlas-physical-frame__corner {
+  border: 0;
+  background: transparent;
+  transition: opacity 180ms ease;
+}
+
+.minas-tirith-volume .atlas-physical-frame__ornament {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+
+.minas-tirith-volume .atlas-physical-frame__ornament svg { display: block; width: 100%; height: 100%; }
+.minas-tirith-volume .atlas-physical-frame__ornament--north-east { transform: rotate(90deg); }
+.minas-tirith-volume .atlas-physical-frame__ornament--south-east { transform: rotate(180deg); }
+.minas-tirith-volume .atlas-physical-frame__ornament--south-west { transform: rotate(270deg); }
+.minas-tirith-volume .atlas-physical-frame-pane--detail .atlas-physical-frame__corner { opacity: 0; }
+
+.minas-tirith-volume .atlas-physical-frame__corner-rail,
+.minas-tirith-volume .atlas-physical-frame__corner-highlight {
+  fill: none;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.minas-tirith-volume .atlas-physical-frame__corner-rail { stroke: var(--minas-limestone); stroke-width: 4px; }
+.minas-tirith-volume .atlas-physical-frame__corner-highlight { stroke: var(--minas-storm); stroke-width: 1px; }
+.minas-tirith-volume .atlas-physical-frame__citadel-star { fill: var(--minas-white-stone); stroke: var(--minas-storm); stroke-width: .8px; }
+
+@media (max-width: 720px) {
+  .minas-tirith-volume .atlas-physical-frame__line--shadow { stroke-width: 22px; }
+  .minas-tirith-volume .atlas-physical-frame__line--outer { stroke-width: 16px; }
+  .minas-tirith-volume .atlas-physical-frame__line--rail { stroke-width: 9px; }
+  .minas-tirith-volume .atlas-physical-frame__ornament { scale: .78; }
+}
+
+/* The same layered turn and hold as the other atlas bindings. */
+.minas-tirith-volume-cover {
+  --binding-duration: 760ms;
+  --binding-delay: 3000ms;
+  --binding-ease: cubic-bezier(.58, .02, .28, .99);
+  position: fixed;
+  z-index: 30000;
+  inset: 0;
+  overflow: hidden;
+  perspective: max(1800px, 180vw);
+  perspective-origin: left center;
+  pointer-events: none;
+  animation: minas-tirith-volume-open var(--binding-duration) linear var(--binding-delay) both;
+}
+
+.minas-tirith-volume-cover.atlas-volume-cover--returning {
+  --binding-duration: 620ms;
+  --binding-delay: 0ms;
+}
+
+.minas-tirith-volume-cover__board {
+  position: absolute;
+  inset: 0 10px 6px 22px;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  animation: minas-tirith-binding-turn var(--binding-duration) var(--binding-ease) var(--binding-delay) both;
+}
+
+.minas-tirith-volume-cover__face,
+.minas-tirith-volume-cover__inside {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0 8px 8px 0;
+  backface-visibility: hidden;
+}
+
+.minas-tirith-volume-cover__face {
+  overflow: hidden;
+  transform: translateZ(3px);
+  background:
+    linear-gradient(110deg, rgb(220 216 202 / 78%), rgb(241 240 232 / 92%) 49%, rgb(220 216 202 / 73%)),
+    var(--minas-cloth) center / 280px 280px,
+    var(--minas-white-stone);
+  background-blend-mode: normal, luminosity;
+  box-shadow:
+    inset 0 0 0 8px var(--minas-limestone),
+    inset 0 0 0 9px var(--minas-silver),
+    inset 0 0 0 13px var(--minas-white-stone),
+    inset 0 0 60px rgb(104 119 128 / 30%);
+}
+
+.minas-tirith-volume-cover__spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 43px;
+  border-right: 1px solid var(--minas-silver);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17%, rgb(241 240 232 / 20%) 17.4% 17.8%, transparent 18% 20%),
+    linear-gradient(90deg, var(--minas-night), var(--minas-charcoal) 70%, var(--minas-ink-soft));
+  box-shadow: 6px 0 16px rgb(21 25 26 / 22%);
+}
+
+.minas-tirith-volume-cover__frame {
+  position: relative;
+  border: 1px solid var(--minas-storm);
+  outline: 1px solid var(--minas-silver);
+  outline-offset: -6px;
+  background: rgb(241 240 232 / 36%);
+  box-shadow: inset 0 1px var(--minas-white-stone), 0 1px 2px rgb(21 25 26 / 18%);
+  text-align: center;
+}
+
+.minas-tirith-volume-cover__eyebrow,
+.minas-tirith-volume-cover__subtitle {
+  color: var(--minas-ink-soft);
+  font-family: "Libre Baskerville", Georgia, serif;
+  text-transform: uppercase;
+}
+
+.minas-tirith-volume-cover__title {
+  color: var(--minas-charcoal);
+  font-family: "Ringbearer", "Cormorant Garamond", Georgia, serif;
+  text-shadow: 0 1px var(--minas-white-stone);
+}
+
+.minas-tirith-volume-cover__inside {
+  transform: rotateY(180deg) translateZ(3px);
+  border: 12px solid var(--minas-charcoal);
+  background: linear-gradient(90deg, var(--minas-limestone), var(--minas-white-stone) 18% 76%, var(--minas-limestone));
+  box-shadow: inset 0 0 32px rgb(21 25 26 / 22%);
+}
+
+.minas-tirith-volume-cover__edge {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 6px;
+  transform-origin: right center;
+  transform: translateZ(3px) rotateY(-90deg);
+  background: linear-gradient(90deg, var(--minas-silver), var(--minas-limestone) 35% 65%, var(--minas-silver));
+}
+
+.minas-tirith-volume-cover__pages {
+  position: absolute;
+  inset: 4px 1px 0 29px;
+  border-right: 12px solid var(--minas-limestone);
+  border-bottom: 7px solid var(--minas-limestone);
+  border-radius: 0 7px 7px 0;
+  background: repeating-linear-gradient(90deg, var(--minas-silver) 0 1px, var(--minas-white-stone) 1px 3px) right / 9px 100% no-repeat;
+  box-shadow: inset -2px -2px var(--minas-white-stone), -2px 0 8px var(--minas-charcoal);
+  animation: minas-tirith-binding-pages var(--binding-duration) ease var(--binding-delay) both;
+}
+
+.minas-tirith-volume-cover__cast-shadow {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgb(21 25 26 / 64%), rgb(21 25 26 / 40%) 65%, transparent);
+  animation: minas-tirith-binding-shadow var(--binding-duration) var(--binding-ease) var(--binding-delay) both;
+}
+
+.minas-tirith-volume-cover__light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 15%, rgb(241 240 232 / 24%) 44%, transparent 68%);
+  animation: minas-tirith-binding-light var(--binding-duration) var(--binding-ease) var(--binding-delay) both;
+}
+
+@keyframes minas-tirith-volume-open {
+  from { visibility: visible; }
+  to { visibility: hidden; }
+}
+
+@keyframes minas-tirith-binding-turn {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-112deg); }
+}
+
+@keyframes minas-tirith-binding-pages {
+  0%, 35% { opacity: 1; }
+  85%, 100% { opacity: 0; }
+}
+
+@keyframes minas-tirith-binding-shadow {
+  from { opacity: .9; transform: scaleX(1); }
+  70% { opacity: .4; }
+  to { opacity: 0; transform: scaleX(.04); }
+}
+
+@keyframes minas-tirith-binding-light {
+  from { opacity: .4; transform: translateX(-20%); }
+  40% { opacity: 1; }
+  to { opacity: 0; transform: translateX(50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minas-tirith-volume-cover { animation-name: minas-tirith-volume-fade; }
+
+  .minas-tirith-volume-cover__board,
+  .minas-tirith-volume-cover__pages,
+  .minas-tirith-volume-cover__cast-shadow,
+  .minas-tirith-volume-cover__light { animation: none; }
+
+  @keyframes minas-tirith-volume-fade {
+    to { opacity: 0; visibility: hidden; }
+  }
+}
+
+/* The shared sidebar typography, chapter cards and navigation geometry. */
+.minas-tirith-volume .sidebar,
+.minas-tirith-volume .sidebar-tabs,
+.minas-tirith-volume .leaflet-bar {
+  border-color: var(--minas-silver);
+}
+
+.minas-tirith-volume .sidebar-content,
+.minas-tirith-volume .sidebar-pane button.atlas-chapter-card,
+.minas-tirith-volume :is(.leaflet-tooltip, .polygon-label) {
+  background:
+    linear-gradient(145deg, rgb(241 240 232 / 94%), rgb(220 216 202 / 79%)),
+    var(--minas-paper) center / cover,
+    var(--minas-limestone);
+}
+
+.minas-tirith-volume .sidebar-tabs,
+.minas-tirith-volume .sidebar-header {
+  background: linear-gradient(105deg, var(--minas-night), var(--minas-charcoal));
+}
+
+.minas-tirith-volume .sidebar-header::after { filter: brightness(1.6); }
+
+.minas-tirith-volume .sidebar-tabs :is(li:hover, li.active),
+.minas-tirith-volume .sidebar-close:is(:hover, :focus-visible) {
+  color: var(--minas-white-stone);
+  background: var(--minas-ink-soft);
+}
+
+.minas-tirith-volume .sidebar-pane label:is(:hover, :has(input[id^="all"])) {
+  border-color: var(--minas-silver);
+  background: rgb(104 119 128 / 9%);
+}
+
+.minas-tirith-volume .sidebar-pane input[type="checkbox"] { accent-color: var(--minas-ink-soft); }
+
+.minas-tirith-volume .sidebar-pane button.atlas-chapter-card { border-color: var(--minas-silver); }
+
+.minas-tirith-volume .atlas-frontispiece__eyebrow::after {
+  background: linear-gradient(90deg, transparent, var(--minas-silver) 38% 47%, var(--minas-ember) 48% 52%, var(--minas-silver) 53% 62%, transparent);
+}
+
+.minas-tirith-volume .sidebar-pane button.atlas-chapter-card:is(:hover, :focus-visible) {
+  border-color: var(--minas-storm);
+  color: var(--minas-white-stone);
+  background: linear-gradient(112deg, var(--minas-ink-soft), var(--minas-charcoal));
+}
+
+.minas-tirith-volume .atlas-chapter-card__medallion {
+  border-color: var(--minas-silver);
+  background: linear-gradient(var(--minas-ink-soft), var(--minas-charcoal));
+  box-shadow: 0 3px 8px rgb(21 25 26 / 24%);
+}
+
+.minas-tirith-volume :is(.atlas-chapter-card__chevron, .atlas-frontispiece__return-note .material-icons) {
+  color: var(--minas-ink-soft);
+}
+
+.minas-tirith-volume .atlas-chapter-card:is(:hover, :focus-visible) .atlas-chapter-card__chevron { color: var(--minas-white-stone); }
+
+.minas-tirith-volume :is(.atlas-map-nav__link, .atlas-map-nav__toggle, .leaflet-bar a) {
+  border-color: var(--minas-silver);
+  color: var(--minas-white-stone);
+  background: var(--minas-charcoal);
+}
+
+.minas-tirith-volume :is(.atlas-map-nav__link, .atlas-map-nav__toggle, .leaflet-bar a):is(:hover, :focus-visible),
+.minas-tirith-volume .atlas-map-nav__link--current {
+  background: var(--minas-ink-soft);
+}
+
+.minas-tirith-volume .leaflet-bar a.leaflet-disabled { color: var(--minas-silver); }
+
+.minas-tirith-volume :is(.atlas-project-card, .atlas-sounds-card) {
+  border-color: var(--minas-silver);
+  background: rgb(220 216 202 / 50%);
+}
+
+.minas-tirith-volume .leaflet-popup .leaflet-popup-content-wrapper {
+  background:
+    linear-gradient(155deg, rgb(241 240 232 / 89%), rgb(220 216 202 / 84%)),
+    var(--minas-paper) center / 100% 100% no-repeat,
+    var(--minas-white-stone);
+  mask: var(--minas-paper) center / 100% 100% no-repeat;
+}
+
+.minas-tirith-volume :is(.lore-popup__section-text, .lore-popup__notes-text, .campsite-popup__value, .campsite-popup__notes-text) {
+  color: var(--minas-night);
+}
+
+.minas-tirith-volume :is(.lore-popup__section-title, .campsite-popup__subtitle, .campsite-popup__label, .campsite-popup__notes-label) {
+  color: var(--minas-ink-soft);
+}
+
+.minas-tirith-volume :is(.lore-popup__section, .lore-popup__notes, .campsite-popup__subtitle, .campsite-popup__row, .campsite-popup__notes) {
+  border-color: var(--minas-silver);
+}
+
+.minas-tirith-volume .leaflet-container a.lore-popup__link:is(:hover, :focus-visible) {
+  color: var(--minas-white-stone);
+  background: linear-gradient(var(--minas-ink-soft), var(--minas-charcoal));
+}

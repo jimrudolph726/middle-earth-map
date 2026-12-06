@@ -1,6 +1,6 @@
 (() => {
   const FRONTISPIECE_PANE_ID = 'frontispiece';
-  const KNOWN_VOLUMES = ['beleriand', 'numenor', 'middle-earth', 'shire'];
+  const KNOWN_VOLUMES = ['beleriand', 'numenor', 'middle-earth', 'shire', 'minas-tirith'];
   const LEGACY_STORAGE_KEYS = {
     'middle-earth': ['middle-earth-atlas:frontispiece-seen:v1'],
   };

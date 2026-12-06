@@ -165,7 +165,7 @@ test("primary pages share the themed pill navigation", async ({ page }) => {
     ).allTextContents();
     expect(mapVolumeOrder).toEqual([
       "Beleriand",
-      pagePath.includes("/minas_tirith/") ? "Numenor" : "Númenor",
+      "Númenor",
       "Middle-earth",
       "The Shire",
       "Minas Tirith",
@@ -838,6 +838,7 @@ test("each physical volume introduces itself once and offers a Settings reset", 
     { path: "/maps/numenor/numenor.html", volume: "numenor" },
     { path: "/maps/middle_earth/middle-earth.html", volume: "middle-earth" },
     { path: "/maps/the_shire/the_shire.html", volume: "shire" },
+    { path: "/maps/minas_tirith/minas_tirith.html", volume: "minas-tirith" },
   ];
 
   for (const { path, volume } of physicalVolumes) {

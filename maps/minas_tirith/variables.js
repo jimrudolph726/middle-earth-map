@@ -32,6 +32,25 @@ import {
 export const imageUrl = new URL('./assets/minas_tirith.png', import.meta.url).href;
 export const imageBounds = [[44.94657673,-93.29701144],[44.94141457,-93.29130864],];
 
+export const physicalFrame = {
+  theme: 'minas-tirith',
+  motif: 'citadel',
+  ornamentMaxZoom: 17,
+  mat: {
+    width: 38,
+    minWidth: 20,
+    responsiveScale: 0.04,
+    textureUrl: new URL('../beleriand/assets/materials/beleriand-cloth-v1.webp', import.meta.url).href,
+    textureSize: 240,
+    baseColor: '#292C2D',
+    tintColor: '#15191A',
+    tintOpacity: 0.46,
+    edgeColor: '#687780',
+    edgeWeight: 1,
+    shadowColor: '#15191A',
+  },
+};
+
 // Campsites and Settlements
 const campsiteGroups = {
   berencampsites,
@@ -65,7 +84,7 @@ export const settlementsData = [
 // Paths
 export const pathdata = { 
   beren_path: { 
-    pathName: 'beren_path', color: '#71352e', name: 'Beren', PopupContent: createSettlementPopup('Beren', ' ', 'https://tolkiengateway.net/wiki/Beren'), tolerance: 10, weight: 5
+    pathName: 'beren_path', color: '#A34F38', name: 'Beren', PopupContent: createSettlementPopup('Beren', ' ', 'https://tolkiengateway.net/wiki/Beren'), tolerance: 10, weight: 5
   }, 
 }
 

@@ -4,6 +4,7 @@ for (const volume of [
   { name: 'Beleriand', prefix: 'beleriand', url: '/maps/beleriand/beleriand.html', texture: 'beleriand-cloth-v1.webp', fallback: 'rgb(69, 92, 112)', tab: 'Open Beleriand frontispiece' },
   { name: 'Numenor', prefix: 'numenor', url: '/maps/numenor/numenor.html', texture: 'middle-earth-green-leather-v1.webp', textureUrl: '../middle_earth/assets/materials/middle-earth-green-leather-v1.webp', fallback: 'rgb(23, 61, 93)', tab: 'Open Númenor frontispiece' },
   { name: 'Shire', prefix: 'shire', url: '/maps/the_shire/the_shire.html', texture: 'beleriand-cloth-v1.webp', textureUrl: '../beleriand/assets/materials/beleriand-cloth-v1.webp', fallback: 'rgb(205, 164, 83)', tab: 'Open Shire frontispiece' },
+  { name: 'Minas Tirith', prefix: 'minas-tirith', url: '/maps/minas_tirith/minas_tirith.html', texture: 'beleriand-cloth-v1.webp', textureUrl: '../beleriand/assets/materials/beleriand-cloth-v1.webp', fallback: 'rgb(241, 240, 232)', tab: 'Open Minas Tirith frontispiece' },
 ]) {
 const { url } = volume;
 const coverSelector = '[data-atlas-volume-cover]';

@@ -1,5 +1,10 @@
 const createPhysicalFrameCornerMarkup = ({ position, motif }) => {
   const ornamentByMotif = {
+    citadel: `
+      <path class="atlas-physical-frame__corner-rail" d="M6 29V6h23" />
+      <path class="atlas-physical-frame__corner-highlight" d="M10 29V10h19M13 28v-7h4v-4h4v-4h7" />
+      <path class="atlas-physical-frame__citadel-star" d="M26 19l1.8 5.2L33 26l-5.2 1.8L26 33l-1.8-5.2L19 26l5.2-1.8Z" />
+    `,
     'barley-acorn': `
       <path class="atlas-physical-frame__corner-rail" d="M5 31V5h26" />
       <path class="atlas-physical-frame__corner-highlight" d="M9 28V9h19" />

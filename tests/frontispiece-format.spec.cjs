@@ -5,6 +5,7 @@ const volumes = [
   ['Numenor', '/maps/numenor/numenor.html'],
   ['Middle-earth', '/maps/middle_earth/middle-earth.html'],
   ['Shire', '/maps/the_shire/the_shire.html'],
+  ['Minas Tirith', '/maps/minas_tirith/minas_tirith.html'],
 ];
 
 for (const [volume, url] of volumes) {
@@ -43,3 +44,24 @@ for (const [volume, url] of volumes) {
     });
   }
 }
+
+test('the Minas Tirith frontispiece opens the map and its existing layer panels', async ({ page }) => {
+  const url = '/maps/minas_tirith/minas_tirith.html';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${url}#settlements`);
+  await expect(page.locator('#settlements')).toHaveClass(/active/);
+  await expect(page.locator('body')).toHaveAttribute('data-atlas-introduction-state', 'deep-link');
+
+  await page.goto(`${url}?frontispiece=1`);
+  const bookTab = page.getByRole('tab', { name: 'Open Minas Tirith frontispiece' });
+  const frontispiece = page.locator('#frontispiece');
+  for (const pane of ['geography', 'settlements']) {
+    await frontispiece.locator(`[data-atlas-pane="${pane}"]`).click();
+    await expect(page.locator(`#${pane}`)).toHaveClass(/active/);
+    await bookTab.click();
+  }
+  await frontispiece.getByRole('button', { name: /Unfold the City Plan/ }).click();
+  await expect(page.locator('#sidebar')).toHaveClass(/collapsed/);
+  await expect(page.locator('.atlas-physical-frame-pane--minas-tirith .atlas-physical-frame__corner')).toHaveCount(4);
+  await expect(page.locator('.atlas-physical-mat-pane--minas-tirith')).toHaveCount(1);
+});
