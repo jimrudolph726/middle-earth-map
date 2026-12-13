@@ -47,7 +47,7 @@
                         <i class="material-icons" aria-hidden="true">menu_book</i> Frontispiece
                     </a>
                 </li>
-                <li><a href="#geography" role="tab"><i class="material-icons">terrain</i> Geography</a></li>
+                <li><a href="#landmarks" role="tab"><i class="material-icons" aria-hidden="true">fort</i> Landmarks</a></li>
                 <li><a href="#battles" role="tab">
                     <span class="material-symbols-outlined">swords</span> Battles
                 </a></li>
@@ -85,11 +85,11 @@
                             </span>
                             <i class="material-icons atlas-chapter-card__chevron" aria-hidden="true">open_in_full</i>
                         </button>
-                        <button class="atlas-chapter-card" type="button" data-atlas-pane="geography">
-                            <span class="atlas-chapter-card__medallion"><i class="material-icons" aria-hidden="true">terrain</i></span>
+                        <button class="atlas-chapter-card" type="button" data-atlas-pane="landmarks">
+                            <span class="atlas-chapter-card__medallion"><i class="material-icons" aria-hidden="true">fort</i></span>
                             <span class="atlas-chapter-card__copy">
-                                <strong>Geography</strong>
-                                <span>Open the atlas’s terrain and water layers.</span>
+                                <strong>Explore Landmarks</strong>
+                                <span>Find the Citadel, gates, walls, and notable places.</span>
                             </span>
                             <i class="material-icons atlas-chapter-card__chevron" aria-hidden="true">chevron_right</i>
                         </button>
@@ -101,32 +101,23 @@
                 </section>
             </div>
 
-            <div class="sidebar-pane" id="geography">
+            <div class="sidebar-pane" id="landmarks">
                 <h1 class="sidebar-header">
-                    Geography
+                    Landmarks
                     <span class="sidebar-close"><i class="material-icons">chevron_left</i></span>
                 </h1>
-                <div id="geographySection">
-                    <label for="allGeographyCheckbox">
-                        <input type="checkbox" id="allGeographyCheckbox" data-toggle-all="#geographySection input.geographyCheckbox" /> All
+                <div id="landmarksSection">
+                    <label for="allLandmarkCheckbox">
+                        <input type="checkbox" id="allLandmarkCheckbox" data-toggle-all="#landmarksSection input.landmarkCheckbox" /> All
                     </label>
-                    <label for="mountain_rangesCheckbox">
-                        <input type="checkbox" class="geographyCheckbox" id="mountain_rangesCheckbox" /> Mountain Ranges
+                    <label for="cityLevelsCheckbox">
+                        <input type="checkbox" class="landmarkCheckbox" id="cityLevelsCheckbox" /> City Levels
                     </label>
-                    <label for="mountainsCheckbox">
-                        <input type="checkbox" class="geographyCheckbox" id="mountainsCheckbox" /> Mountains
+                    <label for="gatesAndWallsCheckbox">
+                        <input type="checkbox" class="landmarkCheckbox" id="gatesAndWallsCheckbox" /> Gates &amp; Walls
                     </label>
-                    <label for="forestsCheckbox">
-                        <input type="checkbox" class="geographyCheckbox" id="forestsCheckbox" /> Forests
-                    </label>
-                    <label for="riversCheckbox">
-                        <input type="checkbox" class="geographyCheckbox" id="riversCheckbox" /> Rivers
-                    </label>
-                    <label for="lakes_seasCheckbox">
-                        <input type="checkbox" class="geographyCheckbox" id="lakes_seasCheckbox" /> Lakes and Seas
-                    </label>
-                    <label for="hillsCheckbox">
-                        <input type="checkbox" class="geographyCheckbox" id="hillsCheckbox" /> Hills
+                    <label for="notablePlacesCheckbox">
+                        <input type="checkbox" class="landmarkCheckbox" id="notablePlacesCheckbox" /> Notable Places
                     </label>
                 </div>
             </div>
@@ -136,17 +127,7 @@
                     Battles
                     <span class="sidebar-close"><i class="material-icons">chevron_left</i></span>
                 </h1>
-                <div id="battlesSection">
-                    <label for="allBattleCheckbox">
-                        <input type="checkbox" id="allBattleCheckbox" data-toggle-all="#battlesSection input.battleCheckbox" /> All
-                    </label>
-                    <label for="battlesCheckbox">
-                        <input type="checkbox" class="battleCheckbox" id="battlesCheckbox" /> Battles
-                    </label>
-                    <label for="one_on_oneCheckbox">
-                        <input type="checkbox" class="battleCheckbox" id="one_on_oneCheckbox" /> One-on-One Duels
-                    </label>
-                </div>
+                <p>No battle layers have been added for Minas Tirith yet.</p>
             </div>
 
             <div class="sidebar-pane" id="regions">
@@ -154,17 +135,7 @@
                     Regions
                     <span class="sidebar-close"><i class="material-icons">chevron_left</i></span>
                 </h1>
-                <div id="regionsSection">
-                    <label for="allRegionCheckbox">
-                        <input type="checkbox" id="allRegionCheckbox" data-toggle-all="#regionsSection input.regionCheckbox" /> All
-                    </label>
-                    <label for="large_regionsCheckbox">
-                        <input type="checkbox" class="regionCheckbox" id="large_regionsCheckbox" /> Large Regions
-                    </label>
-                    <label for="sub_regionsCheckbox">
-                        <input type="checkbox" class="regionCheckbox" id="sub_regionsCheckbox" /> Sub Regions
-                    </label>
-                </div>
+                <p>Find the Citadel and other sites in the city under Landmarks.</p>
             </div>
 
             <div class="sidebar-pane" id="items">
@@ -172,20 +143,7 @@
                     Important Items
                     <span class="sidebar-close"><i class="material-icons">chevron_left</i></span>
                 </h1>
-                <div id="itemsSection">
-                    <label for="allItemCheckbox">
-                        <input type="checkbox" id="allItemCheckbox" data-toggle-all="#itemsSection input.itemCheckbox" /> All
-                    </label>
-                    <label for="swordsCheckbox">
-                        <input type="checkbox" class="itemCheckbox" id="swordsCheckbox" /> Swords
-                    </label>
-                    <label for="ringsCheckbox">
-                        <input type="checkbox" class="itemCheckbox" id="ringsCheckbox" /> Rings
-                    </label>
-                    <label for="booksCheckbox">
-                        <input type="checkbox" class="itemCheckbox" id="booksCheckbox" /> Books
-                    </label>
-                </div>
+                <p>No item layers have been added for Minas Tirith yet.</p>
             </div>
 
             <div class="sidebar-pane" id="settings">

@@ -289,6 +289,19 @@
 
 .minas-tirith-volume .sidebar-pane input[type="checkbox"] { accent-color: var(--minas-ink-soft); }
 
+.minas-tirith-volume .leaflet-marker-icon.minas-landmark-marker {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-color: var(--minas-silver);
+  color: var(--minas-white-stone);
+  background: var(--minas-charcoal);
+  box-shadow: 0 2px 6px var(--atlas-shadow);
+}
+
+.minas-landmark-marker .material-icons { font-size: 14px; }
+.minas-landmark-marker__number { font: 700 11px/1 "Libre Baskerville", Georgia, serif; }
+
 .minas-tirith-volume .sidebar-pane button.atlas-chapter-card { border-color: var(--minas-silver); }
 
 .minas-tirith-volume .atlas-frontispiece__eyebrow::after {
@@ -329,14 +342,6 @@
 .minas-tirith-volume :is(.atlas-project-card, .atlas-sounds-card) {
   border-color: var(--minas-silver);
   background: rgb(220 216 202 / 50%);
-}
-
-.minas-tirith-volume .leaflet-popup .leaflet-popup-content-wrapper {
-  background:
-    linear-gradient(155deg, rgb(241 240 232 / 89%), rgb(220 216 202 / 84%)),
-    var(--minas-paper) center / 100% 100% no-repeat,
-    var(--minas-white-stone);
-  mask: var(--minas-paper) center / 100% 100% no-repeat;
 }
 
 .minas-tirith-volume :is(.lore-popup__section-text, .lore-popup__notes-text, .campsite-popup__value, .campsite-popup__notes-text) {

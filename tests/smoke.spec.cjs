@@ -339,16 +339,17 @@ test("compact maps wire the sidebar groups declared by each page", async ({ page
     await page.goto(mapPage.path, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#map.leaflet-container")).toBeVisible();
 
-    const geographyMaster = page.locator("#allGeographyCheckbox");
-    const geographyChoices = page.locator("#geographySection input.geographyCheckbox");
-    const choiceCount = await geographyChoices.count();
+    const group = mapPage.label === "Minas Tirith" ? "landmark" : "geography";
+    const groupLabel = group[0].toUpperCase() + group.slice(1);
+    const master = page.locator(`#all${groupLabel}Checkbox`);
+    const choices = page.locator(`input.${group}Checkbox`);
 
-    expect(choiceCount, `${mapPage.label} should define its own geography choices.`).toBeGreaterThan(0);
-    await geographyMaster.evaluate((checkbox) => {
+    expect(await choices.count(), `${mapPage.label} should define its own ${group} choices.`).toBeGreaterThan(0);
+    await master.evaluate((checkbox) => {
       checkbox.checked = true;
       checkbox.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    await expect(page.locator("#geographySection input.geographyCheckbox:not(:checked)")).toHaveCount(0);
+    await expect(page.locator(`input.${group}Checkbox:not(:checked)`)).toHaveCount(0);
   }
 });
 

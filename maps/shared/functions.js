@@ -72,11 +72,11 @@ export const createSettlementPopup = (name, description, url) => {
       <div class="lore-popup__frame">
         <h3 class="lore-popup__title">${name}</h3>
 
-        <div class="lore-popup__notes lore-popup__notes--scrollable">
+        ${description ? `<div class="lore-popup__notes lore-popup__notes--scrollable">
           <p class="lore-popup__notes-text">${description}</p>
-        </div>
+        </div>` : ''}
 
-        <a class="lore-popup__link" href="${url}" target="_blank" rel="noopener noreferrer">Read the full entry</a>
+        ${url ? `<a class="lore-popup__link" href="${url}" target="_blank" rel="noopener noreferrer">Read the full entry</a>` : ''}
       </div>
     </article>
   `;
@@ -206,11 +206,12 @@ export const PathListeners = (items, map) => {
 export const createMarkers = (locations, campsite = 'no') => {
   return new Promise((resolve) => {
     const markers = Object.keys(locations).reduce((acc, key) => {
-      const { coords, icon, popup } = locations[key];
+      const { coords, icon, popup, title } = locations[key];
       const popupOptions = campsite == 'campsite'
         ? campsitePopupOptions
         : lorePopupOptions;
-      const marker = L.marker(coords, { icon }).bindPopup(popup, { ...popupOptions });
+      const marker = L.marker(coords, { icon, ...(title ? { title, alt: title } : {}) })
+        .bindPopup(popup, { ...popupOptions });
       attachMarkerHoverAnimation(marker);
 
       if (campsite == 'campsite') {

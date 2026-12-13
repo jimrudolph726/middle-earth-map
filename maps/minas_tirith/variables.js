@@ -1,32 +1,4 @@
-//variables.js
-
-import {
-  forests,
-  mountain_ranges,
-  mountains,
-  rivers,
-  lakes_seas,
-  hills
-} from './geographic_data.js';
-
-import {
-  elves,
-  men,
-  dwarves,
-  battles,
-  one_on_one,
-  swords,
-  rings,
-  books,
-} from './settlement_item_data.js';
-
-import {
-  createSettlementPopup,
- } from '../shared/functions.js';
-
- import {
-  berencampsites,
- } from './campsite_data.js';
+import { createLandmarkGroups } from './landmark_data.js';
 
 // Map definition
 export const imageUrl = new URL('./assets/minas_tirith.png', import.meta.url).href;
@@ -51,56 +23,5 @@ export const physicalFrame = {
   },
 };
 
-// Campsites and Settlements
-const campsiteGroups = {
-  berencampsites,
-};
-
-const settlementGroups = {
-  elves,
-  men,
-  dwarves,
-  battles,
-  one_on_one,
-  swords,
-  rings,
-  books,
-};
-
-export const settlementsData = [
-  ...Object.entries(campsiteGroups).map(([name, data]) => ({
-    data,
-    checkboxId: `${name}Checkbox`,
-    campsite: 'campsite'
-  })),
-
-  ...Object.entries(settlementGroups).map(([name, data]) => ({
-    data,
-    checkboxId: `${name}Checkbox`,
-    campsite: 'no'
-  }))
-];
-
-// Paths
-export const pathdata = { 
-  beren_path: { 
-    pathName: 'beren_path', color: '#A34F38', name: 'Beren', PopupContent: createSettlementPopup('Beren', ' ', 'https://tolkiengateway.net/wiki/Beren'), tolerance: 10, weight: 5
-  }, 
-}
-
-// Geographic Features
-const geographicGroups = {
-  mountain_ranges,
-  mountains,
-  forests,
-  rivers,
-  lakes_seas,
-  hills,
-};
-
-export const geographicData = [
-  ...Object.entries(geographicGroups).map(([name, data]) => ({
-    data,
-    checkboxId: `${name}Checkbox`
-  }))
-]
+// The shared map shell uses settlementsData for all checkbox-controlled point layers.
+export const settlementsData = createLandmarkGroups(imageBounds);

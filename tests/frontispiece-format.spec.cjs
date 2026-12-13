@@ -45,21 +45,19 @@ for (const [volume, url] of volumes) {
   }
 }
 
-test('the Minas Tirith frontispiece opens the map and its existing layer panels', async ({ page }) => {
+test('the Minas Tirith frontispiece opens the map and the Landmarks panel', async ({ page }) => {
   const url = '/maps/minas_tirith/minas_tirith.html';
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(`${url}#settlements`);
-  await expect(page.locator('#settlements')).toHaveClass(/active/);
+  await page.goto(`${url}#landmarks`);
+  await expect(page.locator('#landmarks')).toHaveClass(/active/);
   await expect(page.locator('body')).toHaveAttribute('data-atlas-introduction-state', 'deep-link');
 
   await page.goto(`${url}?frontispiece=1`);
   const bookTab = page.getByRole('tab', { name: 'Open Minas Tirith frontispiece' });
   const frontispiece = page.locator('#frontispiece');
-  for (const pane of ['geography', 'settlements']) {
-    await frontispiece.locator(`[data-atlas-pane="${pane}"]`).click();
-    await expect(page.locator(`#${pane}`)).toHaveClass(/active/);
-    await bookTab.click();
-  }
+  await frontispiece.getByRole('button', { name: /Explore Landmarks/ }).click();
+  await expect(page.locator('#landmarks')).toHaveClass(/active/);
+  await bookTab.click();
   await frontispiece.getByRole('button', { name: /Unfold the City Plan/ }).click();
   await expect(page.locator('#sidebar')).toHaveClass(/collapsed/);
   await expect(page.locator('.atlas-physical-frame-pane--minas-tirith .atlas-physical-frame__corner')).toHaveCount(4);

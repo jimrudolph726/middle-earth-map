@@ -50,7 +50,7 @@ h3,
   color: #AAA;
 }
 
-#settlementsSection, #pathsSection, #geographySection, #battlesSection, #itemsSection, #campsSection, #regionsSection {
+#landmarksSection, #settlementsSection, #pathsSection, #geographySection, #battlesSection, #itemsSection, #campsSection, #regionsSection {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -72,7 +72,7 @@ h3,
   text-align: left;
 }
 
-#settlementsSection label, #pathsSection label, #geographySection label, #battlesSection label, #itemsSection label #pathsSection label, #itemsSection label, #campsSection label, #regionsSection label {
+#landmarksSection label, #settlementsSection label, #pathsSection label, #geographySection label, #battlesSection label, #itemsSection label #pathsSection label, #itemsSection label, #campsSection label, #regionsSection label {
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -84,6 +84,7 @@ h3,
 #itemsSection input[type="checkbox"],
 #itemsSection input[type="checkbox"],
 #battlesSection input[type="checkbox"],
+#landmarksSection input[type="checkbox"],
 #settlementsSection input[type="checkbox"],
 #geographySection input[type="checkbox"] {
   margin-right: 8px;
